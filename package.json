@@ -1,0 +1,66 @@
+{
+  "name": "@lietuva-mcp/sodra",
+  "version": "0.1.0",
+  "description": "Lithuania's social insurance fund (Sodra) open data for Claude and any MCP client: one employer's insured count, average wage and contributions month by month, and its debt to Sodra, by its company code. Zero dependencies.",
+  "type": "module",
+  "imports": {
+    "#*": "./src/*.ts"
+  },
+  "license": "MIT",
+  "bin": {
+    "sodra-mcp": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.6.0",
+  "scripts": {
+    "dev": "node src/main.ts",
+    "build": "tsc --noEmit && tsup",
+    "prepublishOnly": "npm run lint && npm test && npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "format": "biome check --write",
+    "lint": "biome check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "^24.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lietuva-mcp/sodra.git"
+  },
+  "homepage": "https://github.com/lietuva-mcp/sodra",
+  "bugs": {
+    "url": "https://github.com/lietuva-mcp/sodra/issues"
+  },
+  "keywords": [
+    "lithuania",
+    "sodra",
+    "social-insurance",
+    "wages",
+    "employers",
+    "open-data",
+    "mcp",
+    "model-context-protocol",
+    "claude"
+  ],
+  "lietuva": {
+    "domain": "sodra.lt",
+    "title": "Sodra",
+    "kind": "Draudėjų duomenys",
+    "summary": "An employer's insured count, average wage and debt to Sodra, by its code.",
+    "description": "Sodra's open company data on one employer: how many people it insures, their average wage and its social insurance contributions month by month, and what it owes Sodra.",
+    "tags": [
+      "open data",
+      "employment"
+    ],
+    "dataLicence": "Sodra open data, re-use under Lithuanian law (VIII-1524), source credited"
+  }
+}
