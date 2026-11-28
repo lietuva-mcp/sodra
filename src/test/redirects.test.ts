@@ -10,7 +10,7 @@ test('a redirect on the origin is followed, in its own turn', async () => {
   const started = performance.now()
   const answer = await client.call('sodra_employer', { code: ODD.moved })
   assert.equal(answer.isError, false, answer.text)
-  assert.equal(answer.json.name, 'UAB "PAVYZDYS"')
+  assert.match(answer.text, /^## UAB "PAVYZDYS" \(900000301\)\n/)
   assert.equal(site.seen.length, 4)
   assert.ok(performance.now() - started >= 3 * PACE_MS - 5, 'the redirect was not paced')
 })

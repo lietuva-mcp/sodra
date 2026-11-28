@@ -16,8 +16,9 @@ Zero dependencies: Node's own `fetch`, and nothing else.
 | --- | --- |
 | `sodra_employer` | One employer by its 9-digit company code: its name, municipality and economic activity; its latest 12 months, newest first, each with the people it insured, their average gross wage, Sodra's second group (author's, sports and performer's contracts, tantiemes) and the social insurance contributions calculated; and what it owed Sodra, with the deferred part, on the last day of its latest month. |
 
-Sodra withholds an average wage and the contributions where 3 people or fewer are behind them; those come back
-`null`. Sodra publishes a month by the end of the next, so late in November the latest is October. Names are in
+The answer is Markdown: a heading with the employer's name and code, its municipality and activity, a table of its
+months, its debt, and a last line crediting Sodra and the employer's page. Sodra withholds an average wage and the
+contributions where 3 people or fewer are behind them; those are `—`. Sodra publishes a month by the end of the next, so late in November the latest is October. Names are in
 Lithuanian, as Sodra writes them; amounts are in euros.
 
 What it does not do: find an employer by its name (the Register of Legal Entities does, for example with
@@ -85,10 +86,10 @@ The data is Sodra's: the figures the Law on State Social Insurance (article 15, 
 employer, which Sodra publishes as "Atviri įmonių duomenys" (open company data). atvira.sodra.lt states no licence of
 its own. The Law on the Right to Obtain Information and on the Re-use of Data (VIII-1524) lets anyone re-use it,
 naming its source and the date it was obtained, and the datasets Sodra lists on
-[data.gov.lt](https://data.gov.lt/datasets/1508/) are CC BY 4.0. Every answer carries its attribution in a `source`
-field, with the employer's own page:
-`Valstybinio socialinio draudimo fondo valdyba (Sodra), Atviri įmonių duomenys: https://atvira.sodra.lt/imones/detaliai/index.html?code=42307`.
-Pass it on with what you use; the months and the debt's `as_of` date it.
+[data.gov.lt](https://data.gov.lt/datasets/1508/) are CC BY 4.0. Every answer ends with its attribution, the
+employer's own page and the day it was read:
+`_Source: Valstybinio socialinio draudimo fondo valdyba (Sodra), Atviri įmonių duomenys: https://atvira.sodra.lt/imones/detaliai/index.html?code=42307, public pages, read <date>._`
+Pass it on with what you use; the months and the debt's "As of" date the figures.
 
 ---
 
