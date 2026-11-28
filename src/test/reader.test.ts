@@ -74,6 +74,6 @@ test('a month Sodra has published no debt for answers none, and deferred debt is
   const { client, site } = await quick()
   const answer = await client.call('sodra_employer', { code: ODD.debtUnpublished })
   assert.equal(answer.isError, false, answer.text)
-  assert.equal(answer.json.debt, null)
+  assert.match(answer.text, /\n### Debt\n\nSodra has published no debt for its latest month\.\n/)
   assert.equal(site.seen.length, 2)
 })

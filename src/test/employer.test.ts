@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
+import { today } from '#markdown'
+import { partOf, rowsOf } from '#test/answer'
 import {
   BRANCH,
   closeWorlds,
@@ -15,27 +17,44 @@ import {
 
 afterEach(closeWorlds)
 
-type Month = Record<string, unknown> & { month: string }
+const MONTHS_HEAD = [
+  '| Month | Insured | Average wage (EUR) | Insured II | Average wage II (EUR) | Contributions (EUR) |',
+  '| --- | --- | --- | --- | --- | --- |',
+]
+
+function sourceLine(origin: string, insurer: number): string {
+  return (
+    '_Source: Valstybinio socialinio draudimo fondo valdyba (Sodra), Atviri įmonių duomenys: ' +
+    `${origin}/imones/detaliai/index.html?code=${insurer}, public pages, read ${today()}._`
+  )
+}
 
 test("an employer's latest 12 months are answered newest first, with its debt and their source", async () => {
   const { client, site } = await quick()
   const answer = await client.call('sodra_employer', { code: TELIA })
   assert.equal(answer.isError, false, answer.text)
-  const { months, ...rest } = answer.json
-  assert.deepEqual(rest, {
-    code: TELIA,
-    name: 'TELIA LIETUVA, AB',
-    municipality: 'Vilniaus m. sav.',
-    activity: {
-      code: '63.10.00',
-      name: 'Kompiuterijos infrastruktūros, duomenų apdorojimo, interneto serverių paslaugų (prieglobos) ir susijusi veikla',
-    },
-    debt: { as_of: '2026-10-31', owed: 0, deferred: 0 },
-    source: `Valstybinio socialinio draudimo fondo valdyba (Sodra), Atviri įmonių duomenys: ${site.origin}/imones/detaliai/index.html?code=42307`,
-  })
-  const listed = months as Month[]
+  assert.ok(
+    answer.text.startsWith(
+      [
+        '## TELIA LIETUVA, AB (121215434)',
+        '',
+        '### Employer',
+        '',
+        '**Municipality:** Vilniaus m. sav.',
+        '**EVRK code:** 63.10.00',
+        '**Economic activity:** Kompiuterijos infrastruktūros, duomenų apdorojimo, interneto serverių paslaugų (prieglobos) ir susijusi veikla',
+        '',
+        '### Months',
+        '',
+        ...MONTHS_HEAD,
+        '| 2026-10 | 1571 | 4033.26 | 0 | — | 1409900.32 |',
+        '',
+      ].join('\n'),
+    ),
+    answer.text,
+  )
   assert.deepEqual(
-    listed.map((month) => month.month),
+    rowsOf(answer.text, 'Months').map(([month]) => month),
     [
       '2026-10',
       '2026-09',
@@ -51,14 +70,20 @@ test("an employer's latest 12 months are answered newest first, with its debt an
       '2025-11',
     ],
   )
-  assert.deepEqual(listed[0], {
-    month: '2026-10',
-    insured: 1571,
-    average_wage: 4033.26,
-    insured_ii: 0,
-    average_wage_ii: null,
-    contributions: 1409900.32,
-  })
+  assert.ok(
+    answer.text.endsWith(
+      [
+        '### Debt',
+        '',
+        '**As of:** 2026-10-31',
+        '**Owed (EUR):** 0',
+        '**Deferred (EUR):** 0',
+        '',
+        sourceLine(site.origin, 42307),
+      ].join('\n'),
+    ),
+    answer.text,
+  )
 })
 
 test("Sodra is asked for the employer's months, then its debt and deferred debt in the latest month", async () => {
@@ -74,63 +99,76 @@ test("Sodra is asked for the employer's months, then its debt and deferred debt 
   )
 })
 
-test('wages and contributions Sodra withholds, for 3 insured or fewer, are null; a month it skips is skipped', async () => {
-  const { client } = await quick()
+test('wages and contributions Sodra withholds, for 3 insured or fewer, are missing; a month it skips is skipped', async () => {
+  const { client, site } = await quick()
   const answer = await client.call('sodra_employer', { code: SMALL })
   assert.equal(answer.isError, false, answer.text)
-  assert.equal(answer.json.name, 'UAB LAISVĖS RYGOS NT')
-  assert.deepEqual(answer.json.months, [
-    {
-      month: '2026-10',
-      insured: 2,
-      average_wage: null,
-      insured_ii: 0,
-      average_wage_ii: null,
-      contributions: null,
-    },
-    {
-      month: '2026-08',
-      insured: 2,
-      average_wage: null,
-      insured_ii: 0,
-      average_wage_ii: null,
-      contributions: null,
-    },
-  ])
-  assert.deepEqual(answer.json.debt, { as_of: '2026-10-31', owed: 0.25, deferred: 0 })
+  assert.equal(
+    answer.text,
+    [
+      '## UAB LAISVĖS RYGOS NT (110014316)',
+      '',
+      '### Employer',
+      '',
+      '**Municipality:** Vilniaus m. sav.',
+      '**EVRK code:** 68.11.00',
+      '**Economic activity:** Nuosavo nekilnojamojo turto pirkimas ir pardavimas',
+      '',
+      '### Months',
+      '',
+      ...MONTHS_HEAD,
+      '| 2026-10 | 2 | — | 0 | — | — |',
+      '| 2026-08 | 2 | — | 0 | — | — |',
+      '',
+      '### Debt',
+      '',
+      '**As of:** 2026-10-31',
+      '**Owed (EUR):** 0.25',
+      '**Deferred (EUR):** 0',
+      '',
+      sourceLine(site.origin, 46134),
+    ].join('\n'),
+  )
 })
 
 test('a debt mostly deferred is answered with both amounts', async () => {
   const { client } = await quick()
   const answer = await client.call('sodra_employer', { code: DEFERRING })
   assert.equal(answer.isError, false, answer.text)
-  assert.equal(answer.json.name, 'UAB "ČILI PICA"')
-  assert.deepEqual(answer.json.debt, { as_of: '2026-10-31', owed: 612712.18, deferred: 459368.76 })
+  assert.match(answer.text, /^## UAB "ČILI PICA" \(301806798\)\n/)
+  assert.equal(
+    partOf(answer.text, 'Debt'),
+    '### Debt\n\n**As of:** 2026-10-31\n**Owed (EUR):** 612712.18\n**Deferred (EUR):** 459368.76\n',
+  )
 })
 
 test("the second group's insured and average wage are answered where Sodra publishes them", async () => {
   const { client } = await quick()
   const answer = await client.call('sodra_employer', { code: RAILWAYS })
   assert.equal(answer.isError, false, answer.text)
-  assert.equal(answer.json.name, 'AKCINĖ BENDROVĖ "LIETUVOS GELEŽINKELIAI"')
-  const [latest] = answer.json.months as Month[]
-  assert.deepEqual(latest, {
-    month: '2026-10',
-    insured: 118,
-    average_wage: 5270.86,
-    insured_ii: 8,
-    average_wage_ii: 4215,
-    contributions: 135409.67,
-  })
+  assert.match(answer.text, /^## AKCINĖ BENDROVĖ "LIETUVOS GELEŽINKELIAI" \(110053842\)\n/)
+  const [latest] = rowsOf(answer.text, 'Months')
+  assert.deepEqual(latest, ['2026-10', '118', '5270.86', '8', '4215', '135409.67'])
 })
 
 test('an employer Sodra lists no economic activity for has none, and the rest as usual', async () => {
   const { client } = await quick()
   const answer = await client.call('sodra_employer', { code: BRANCH })
   assert.equal(answer.isError, false, answer.text)
-  assert.equal(answer.json.activity, null)
-  assert.equal(answer.json.municipality, 'Kelmės r. sav.')
-  assert.equal((answer.json.months as Month[]).length, 2)
+  assert.equal(
+    partOf(answer.text, 'Employer'),
+    '### Employer\n\n**Municipality:** Kelmės r. sav.\n**EVRK code:** —\n**Economic activity:** —\n',
+  )
+  assert.equal(rowsOf(answer.text, 'Months').length, 2)
+})
+
+test('no answer is JSON', async () => {
+  const { client } = await quick()
+  for (const code of [TELIA, SMALL, DEFERRING, RAILWAYS, BRANCH]) {
+    const answer = await client.call('sodra_employer', { code })
+    assert.equal(answer.isError, false, answer.text)
+    assert.throws(() => JSON.parse(answer.text), SyntaxError, answer.text)
+  }
 })
 
 test('a code Sodra lists no employer under is an error saying so, after one request', async () => {
@@ -149,7 +187,7 @@ test('a code sent as a number is read as its digits', async () => {
   const { client } = await quick()
   const answer = await client.call('sodra_employer', { code: Number(TELIA) })
   assert.equal(answer.isError, false, answer.text)
-  assert.equal(answer.json.code, TELIA)
+  assert.match(answer.text, /^## TELIA LIETUVA, AB \(121215434\)\n/)
 })
 
 test('bad arguments are refused before the site is asked', async () => {

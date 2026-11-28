@@ -11,13 +11,16 @@ export type Employer = {
   activity: Activity | null
   months: Month[]
   debt: Debt | null
-  /** Whose data it is and where: the attribution its re-use asks for. */
-  source: string
+  /** The employer's own page on Sodra's site, which the attribution its re-use asks for names. */
+  page: string
 }
 
-/** The attribution, with the employer's own page on Sodra's site. */
+/** Whose data it is: the attribution its re-use asks for, the employer's own page beside it. */
 export const SOURCE =
   'Valstybinio socialinio draudimo fondo valdyba (Sodra), Atviri įmonių duomenys'
+
+/** atvira.sodra.lt states no licence of its own: the law lets it be re-used, naming it and the day it was read. */
+export const LICENCE = 'public pages'
 
 /**
  * The employer with code: its months, then its debt and the deferred part of it on the last day of its latest month.
@@ -45,6 +48,6 @@ export async function employerOf(
     activity: listing.activity,
     months: listing.months,
     debt,
-    source: `${SOURCE}: ${sodra.pageOf(listing.insurer)}`,
+    page: sodra.pageOf(listing.insurer),
   }
 }

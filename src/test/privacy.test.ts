@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
+import { rowsOf } from '#test/answer'
 import { closeWorlds, ODD, PERSON_NAME, quick } from '#test/world'
 
 afterEach(closeWorlds)
@@ -21,8 +22,8 @@ test('beside the employer asked about, a natural person is left out of its month
   const { client } = await quick()
   const answer = await client.call('sodra_employer', { code: ODD.mixed })
   assert.equal(answer.isError, false, answer.text)
-  assert.equal(answer.json.name, 'UAB "PAVYZDYS"')
-  assert.equal((answer.json.months as unknown[]).length, 1)
+  assert.match(answer.text, /^## UAB "PAVYZDYS" \(900000112\)\n/)
+  assert.equal(rowsOf(answer.text, 'Months').length, 1)
   assert.equal(answer.text.includes(PERSON_NAME), false)
 })
 
