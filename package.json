@@ -1,6 +1,6 @@
 {
   "name": "@lietuva-mcp/sodra",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Lithuania's social insurance fund (Sodra) for Claude and any MCP client: an employer's open data by company code, a month's pay worked out with the year's rates, the SAM, 1-SD and 2-SD deadlines, and, with your own EDAS account, the month's SAM drafted for you to sign. Zero dependencies.",
   "type": "module",
   "imports": {
