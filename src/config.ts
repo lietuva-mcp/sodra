@@ -5,6 +5,9 @@ import { VERSION } from '#version'
 /** Sodra's open data site: its employer pages, and the JSON those pages read. */
 export const ORIGIN = 'https://atvira.sodra.lt'
 
+/** Where Sodra's DataService for employers' own systems answers (EDAS, the employer's account). */
+export const EDAS_ORIGIN = 'https://draudejai.sodra.lt'
+
 const HOME = 'https://github.com/lietuva-mcp/sodra'
 
 /** A name such as example.com: nothing that could close the comment and forge the rest of the header. */
@@ -17,7 +20,12 @@ export type Config = {
   pace: number
   /** Who is asking, sent with every request rather than passing for a browser. */
   userAgent: string
+  /** The employer's EDAS account the account tools sign in to, or null where none is set and they are not served. */
+  account: Account | null
 }
+
+/** An EDAS user and the password it set for the DataService (EDAS, Mano nustatymai, Tinklinė sąsaja). */
+export type Account = { origin: URL; user: string; password: string }
 
 /**
  * The config this process's environment describes. LIETUVA_MCP_OPERATOR is for whoever hosts the server for others:
@@ -28,7 +36,22 @@ export function configFrom(env: Record<string, string | undefined>): Config {
     origin: new URL(ORIGIN),
     pace: PACE_MS,
     userAgent: userAgent(env.LIETUVA_MCP_OPERATOR),
+    account: accountFrom(env.SODRA_USER, env.SODRA_PASSWORD),
   }
+}
+
+/** Both set, or neither: one alone is a mistake said at start, never a server half signed in. */
+function accountFrom(user: string | undefined, password: string | undefined): Account | null {
+  const name = user === '' ? undefined : user
+  const secret = password === '' ? undefined : password
+  if (name === undefined && secret === undefined) return null
+  if (name === undefined || secret === undefined) {
+    throw new ConfigError(
+      'SODRA_USER and SODRA_PASSWORD go together: set both (the EDAS user name and the password set for the ' +
+        'DataService in EDAS, Mano nustatymai, Tinklinė sąsaja) or neither.',
+    )
+  }
+  return { origin: new URL(EDAS_ORIGIN), user: name, password: secret }
 }
 
 function userAgent(operator: string | undefined): string {

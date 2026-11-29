@@ -1,0 +1,4 @@
+<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope"><soap:Body><soap:Fault><soap:Code><soap:Value>soap:Receiver</soap:Value></soap:Code><soap:Reason><soap:Text xml:lang="en">These policy alternatives can not be satisfied: 
+{http://docs.oasis-open.org/ws-sx/ws-securitypolicy/200702}SupportingTokens
+{http://docs.oasis-open.org/ws-sx/ws-securitypolicy/200702}UsernameToken
+{http://docs.oasis-open.org/ws-sx/ws-securitypolicy/200702}WssUsernameToken11</soap:Text></soap:Reason></soap:Fault></soap:Body></soap:Envelope>

@@ -1,7 +1,7 @@
 {
   "name": "@lietuva-mcp/sodra",
-  "version": "0.1.0",
-  "description": "Lithuania's social insurance fund (Sodra) open data for Claude and any MCP client: one employer's insured count, average wage and contributions month by month, and its debt to Sodra, by its company code. Zero dependencies.",
+  "version": "0.2.0",
+  "description": "Lithuania's social insurance fund (Sodra) for Claude and any MCP client: an employer's open data by company code, a month's pay worked out with the year's rates, the SAM, 1-SD and 2-SD deadlines, and, with your own EDAS account, the month's SAM drafted for you to sign. Zero dependencies.",
   "type": "module",
   "imports": {
     "#*": "./src/*.ts"
@@ -44,7 +44,10 @@
     "lithuania",
     "sodra",
     "social-insurance",
+    "payroll",
     "wages",
+    "sam",
+    "edas",
     "employers",
     "open-data",
     "mcp",
@@ -55,11 +58,12 @@
     "domain": "sodra.lt",
     "title": "Sodra",
     "kind": "Draudėjų duomenys",
-    "summary": "An employer's insured count, average wage and debt to Sodra, by its code.",
-    "description": "Sodra's open company data on one employer: how many people it insures, their average wage and its social insurance contributions month by month, and what it owes Sodra.",
+    "summary": "An employer's Sodra data, pay worked out, deadlines, and its own SAM drafted in EDAS.",
+    "description": "Sodra's open company data on any employer; one employee's month worked out with the year's published rates (VSD, PSD, II pillar, NPD, GPM, employer contributions); the SAM, 1-SD and 2-SD deadlines; and, with the employer's own EDAS account, the month's SAM uploaded as an unsigned draft to check and sign in EDAS.",
     "tags": [
       "open data",
-      "employment"
+      "employment",
+      "payroll"
     ],
     "dataLicence": "Sodra open data, re-use under Lithuanian law (VIII-1524), source credited"
   }
