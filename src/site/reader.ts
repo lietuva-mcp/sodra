@@ -1,19 +1,10 @@
-import { ChallengedError } from '#errors/challenged-error'
-import { NotFoundError } from '#errors/not-found-error'
 import { RedirectedError } from '#errors/redirected-error'
-import { RefusedError } from '#errors/refused-error'
-import { TooLargeError } from '#errors/too-large-error'
 import { TooManyRedirectsError } from '#errors/too-many-redirects-error'
-import type { ToolError } from '#errors/tool-error'
 import { UnreachableError } from '#errors/unreachable-error'
 import { messageOf } from '#mcp/server'
+import { limited, refusal } from '#site/answers'
 import { Pacer } from '#site/pacer'
 
-/**
- * Well past any answer a tool needs (an employer's every month since 2017 is about 50 KB), so an answer cannot fill
- * this process's memory.
- */
-const PAGE_LIMIT = 12 * 1024 * 1024
 const MAX_REDIRECTS = 3
 const TIMEOUT_MS = 20_000
 
@@ -76,25 +67,4 @@ function redirected(location: string | null, from: URL): URL | null {
   } catch {
     return null
   }
-}
-
-/** Why the site did not answer with the page: a bot check, a page it does not have, or a plain refusal. */
-function refusal(response: Response): ToolError {
-  if (response.headers.get('cf-mitigated') === 'challenge')
-    return new ChallengedError(response.status)
-  if (response.status === 404) return new NotFoundError()
-  return new RefusedError(response.status)
-}
-
-async function limited(response: Response): Promise<string> {
-  const chunks: Uint8Array[] = []
-  let size = 0
-  if (response.body === null) return ''
-  for await (const chunk of response.body) {
-    size += chunk.byteLength
-    // Leaving the loop cancels the stream; a cancel() of our own here throws, the stream being locked to the loop.
-    if (size > PAGE_LIMIT) throw new TooLargeError(PAGE_LIMIT)
-    chunks.push(chunk)
-  }
-  return Buffer.concat(chunks).toString('utf8')
 }

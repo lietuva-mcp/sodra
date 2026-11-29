@@ -3,6 +3,7 @@ import type { ServerResponse } from 'node:http'
 import { configFrom } from '#config'
 import { serverFor } from '#serve'
 import { Client } from '#test/client'
+import { EDAS_PASSWORD, EDAS_USER, FakeEdas } from '#test/fake-edas'
 import { FakeSite, html, json, redirect } from '#test/fake-site'
 
 /** Sodra's own answers, saved from atvira.sodra.lt (2026-11-28) and trimmed to the last months. */
@@ -145,6 +146,8 @@ export type World = {
   site: FakeSite
   /** Another origin, which a redirect must never reach. */
   elsewhere: FakeSite
+  /** Sodra's DataService, which only the employer's account tools call. */
+  edas: FakeEdas
   /** The slow request reached the site, and the site saw it dropped. */
   slow: { asked: Promise<void>; dropped: Promise<void> }
 }
@@ -160,6 +163,7 @@ export async function closeWorlds(): Promise<void> {
     await made.client.close()
     await made.site.close()
     await made.elsewhere.close()
+    await made.edas.close()
   }
 }
 
@@ -179,9 +183,18 @@ export async function world(pace: number, env: Record<string, string>): Promise<
     if (url.pathname === MOVED) return json(response, JSON.stringify([company(ODD.moved, 42307)]))
     return json(response, '{"status":404}', 404)
   })
-  const client = new Client(serverFor({ ...configFrom(env), origin: new URL(site.origin), pace }))
+  const edas = await FakeEdas.start()
+  const config = configFrom(env)
+  const account = config.account && { ...config.account, origin: new URL(edas.origin) }
+  const client = new Client(serverFor({ ...config, origin: new URL(site.origin), pace, account }))
   await client.request('initialize', { protocolVersion: '2025-06-18', capabilities: {} })
-  const made = { client, site, elsewhere, slow: { asked: asked.done, dropped: dropped.done } }
+  const made = {
+    client,
+    site,
+    elsewhere,
+    edas,
+    slow: { asked: asked.done, dropped: dropped.done },
+  }
   worlds.push(made)
   return made
 }
@@ -189,4 +202,9 @@ export async function world(pace: number, env: Record<string, string>): Promise<
 /** The usual world: the test pace, nobody operating it. */
 export function quick(): Promise<World> {
   return world(TEST_PACE_MS, {})
+}
+
+/** The usual world with an employer's EDAS account: its user name and DataService password set. */
+export function signedIn(): Promise<World> {
+  return world(TEST_PACE_MS, { SODRA_USER: EDAS_USER, SODRA_PASSWORD: EDAS_PASSWORD })
 }

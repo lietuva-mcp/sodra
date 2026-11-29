@@ -1,5 +1,8 @@
 import type { Config } from '#config'
-import { McpServer } from '#mcp/server'
+import { Edas } from '#edas/edas'
+import { formsTool } from '#edas/forms-tool'
+import { statusTool } from '#edas/status-tool'
+import { McpServer, type Tool } from '#mcp/server'
 import { Reader } from '#site/reader'
 import { Sodra } from '#sodra/sodra'
 import { employerTool } from '#sodra/tool'
@@ -11,10 +14,16 @@ const INSTRUCTIONS =
   'average wage and its contributions month by month, and what it owes Sodra. Credit Sodra as the source with ' +
   'what you use, as every answer does.'
 
-/** The server config describes: its one tool reads one site, through one reader and one pace. */
+/**
+ * The server config describes: the open-data tool always, through one reader and one pace; the employer's account
+ * tools only where an EDAS account is set, through their own pace.
+ */
 export function serverFor(config: Config): McpServer {
   const sodra = new Sodra(config.origin, new Reader(config.pace, config.userAgent))
-  return new McpServer({ name: 'sodra', version: VERSION, instructions: INSTRUCTIONS }, [
-    employerTool(sodra),
-  ])
+  const tools: Tool[] = [employerTool(sodra)]
+  if (config.account !== null) {
+    const edas = new Edas(config.account, config.pace, config.userAgent)
+    tools.push(formsTool(edas), statusTool(edas))
+  }
+  return new McpServer({ name: 'sodra', version: VERSION, instructions: INSTRUCTIONS }, tools)
 }
