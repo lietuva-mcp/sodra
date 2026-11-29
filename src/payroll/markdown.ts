@@ -55,7 +55,9 @@ function notes(slip: Payslip, terms: Terms): string {
   const said = [
     labelled(
       'Due',
-      'the SAM and both payments by the 15th of the next month; GPM313 to VMI by the same day',
+      'the SAM and the contributions by the 15th of the next month. GPM goes to VMI in the month the pay is ' +
+        "paid out: by that month's 15th for pay paid out on the 1st to 15th, by its last day for pay paid out " +
+        'later; the GPM313 by the 15th of the month after',
     ),
   ]
   if (slip.base > slip.gross) {
