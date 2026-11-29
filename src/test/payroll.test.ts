@@ -119,6 +119,15 @@ test('2025 has its own MMA and NPD', async () => {
   assert.equal(lines(text, 'Employee').get('Net pay'), '777.39')
 })
 
+test('the answer says when Sodra and VMI are due, GPM by the day the pay is paid out', async () => {
+  const text = await pay({ gross: 1153 })
+  assert.match(text, /\*\*Due:\*\* the SAM and the contributions by the 15th of the next month\./)
+  assert.match(
+    text,
+    /by that month's 15th for pay paid out on the 1st to 15th, by its last day for pay paid out later/,
+  )
+})
+
 test('the answer credits the published rates it used', async () => {
   const text = await pay({ gross: 1153 })
   assert.match(text, /_Source: Sodra and VMI, the 2026 rates published at https:\/\/sodra\.lt\//)
