@@ -1,4 +1,5 @@
 import type { Config } from '#config'
+import { deadlinesTool } from '#deadlines/tool'
 import { Edas } from '#edas/edas'
 import { formsTool } from '#edas/forms-tool'
 import { samDraftTool } from '#edas/sam-tool'
@@ -22,7 +23,7 @@ const INSTRUCTIONS =
  */
 export function serverFor(config: Config): McpServer {
   const sodra = new Sodra(config.origin, new Reader(config.pace, config.userAgent))
-  const tools: Tool[] = [employerTool(sodra), payrollTool()]
+  const tools: Tool[] = [employerTool(sodra), payrollTool(), deadlinesTool()]
   if (config.account !== null) {
     const edas = new Edas(config.account, config.pace, config.userAgent)
     tools.push(formsTool(edas), samDraftTool(edas), statusTool(edas))

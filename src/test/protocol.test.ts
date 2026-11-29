@@ -14,7 +14,7 @@ test('tools/list lists every tool an account is not needed for, read-only, with 
   const tools = (listed.result as { tools: Record<string, unknown>[] }).tools
   assert.deepEqual(
     tools.map((tool) => tool.name),
-    ['sodra_employer', 'sodra_payroll'],
+    ['sodra_employer', 'sodra_payroll', 'sodra_deadlines'],
   )
   for (const tool of tools) {
     assert.equal((tool.inputSchema as { type: string }).type, 'object')
