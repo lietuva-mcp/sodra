@@ -3,6 +3,7 @@ import { Edas } from '#edas/edas'
 import { formsTool } from '#edas/forms-tool'
 import { statusTool } from '#edas/status-tool'
 import { McpServer, type Tool } from '#mcp/server'
+import { payrollTool } from '#payroll/tool'
 import { Reader } from '#site/reader'
 import { Sodra } from '#sodra/sodra'
 import { employerTool } from '#sodra/tool'
@@ -20,7 +21,7 @@ const INSTRUCTIONS =
  */
 export function serverFor(config: Config): McpServer {
   const sodra = new Sodra(config.origin, new Reader(config.pace, config.userAgent))
-  const tools: Tool[] = [employerTool(sodra)]
+  const tools: Tool[] = [employerTool(sodra), payrollTool()]
   if (config.account !== null) {
     const edas = new Edas(config.account, config.pace, config.userAgent)
     tools.push(formsTool(edas), statusTool(edas))

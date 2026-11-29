@@ -8,13 +8,13 @@ import { VERSION } from '#version'
 
 afterEach(closeWorlds)
 
-test('tools/list lists every tool, read-only, with its input schema', async () => {
+test('tools/list lists every tool an account is not needed for, read-only, with its input schema', async () => {
   const { client } = await quick()
   const listed = await client.request('tools/list', {})
   const tools = (listed.result as { tools: Record<string, unknown>[] }).tools
   assert.deepEqual(
     tools.map((tool) => tool.name),
-    ['sodra_employer'],
+    ['sodra_employer', 'sodra_payroll'],
   )
   for (const tool of tools) {
     assert.equal((tool.inputSchema as { type: string }).type, 'object')
