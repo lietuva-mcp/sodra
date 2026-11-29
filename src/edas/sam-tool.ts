@@ -1,6 +1,6 @@
 import type { DataService } from '#edas/data-service'
 import { accountSourceLine } from '#edas/markdown'
-import { MAX_PEOPLE, samFrom } from '#edas/sam-args'
+import { type Environment, MAX_PEOPLE, samFrom } from '#edas/sam-args'
 import { ffdata } from '#ffdata/ffdata'
 import { type Sam, samNotice } from '#ffdata/sam'
 import { labelled, table, today } from '#markdown'
@@ -45,7 +45,7 @@ function draftMarkdown(sam: Sam, draft: { id: string; link: string }): string {
 
 const TEXT = { type: 'string', maxLength: 68 }
 
-export function samDraftTool(edas: DataService): Tool {
+export function samDraftTool(edas: DataService, env: Environment): Tool {
   return {
     name: 'sodra_sam_draft',
     description:
@@ -54,7 +54,9 @@ export function samDraftTool(edas: DataService): Tool {
       "Each person's contributions are the income at their whole rate (the employee's 19.5 %, 22.5 % with the II " +
       "pillar, plus the employer's by contract and accident group), rounded to cents, as the SAM reports them. The " +
       'draft is not submitted: a person checks, signs and submits it in EDAS through the link. Personal codes are ' +
-      'checked and never repeated back. One call uploads one draft; calling again uploads another. Without an EDAS ' +
+      'checked and never repeated back; a personCode, insuranceSeries or insuranceNumber written as `$env:NAME` is ' +
+      'read from that environment variable of this server, so it need not be typed into the call. The period must ' +
+      'be a month that has ended. One call uploads one draft; calling again uploads another. Without an EDAS ' +
       'account (SODRA_USER and SODRA_PASSWORD) it answers how to set one up.',
     inputSchema: {
       type: 'object',
@@ -114,8 +116,9 @@ export function samDraftTool(edas: DataService): Tool {
             properties: {
               personCode: {
                 type: 'string',
-                pattern: '^[1-6]\\d{10}$',
-                description: 'The personal code (asmens kodas).',
+                pattern: '^([1-6]\\d{10}|\\$env:[A-Z_][A-Z0-9_]{0,63})$',
+                description:
+                  'The personal code (asmens kodas), or `$env:NAME` to read it from an environment variable.',
               },
               firstName: TEXT,
               lastName: TEXT,
@@ -133,13 +136,13 @@ export function samDraftTool(edas: DataService): Tool {
               contract: { type: 'string', enum: [Contract.indefinite, Contract.fixedTerm] },
               insuranceSeries: {
                 type: 'string',
-                pattern: '^[A-Za-z]{2}$',
+                pattern: '^([A-Za-z]{2}|\\$env:[A-Z_][A-Z0-9_]{0,63})$',
                 description:
                   "The social insurance number's two letters, if known; with insuranceNumber.",
               },
               insuranceNumber: {
                 type: 'string',
-                pattern: '^\\d{1,7}$',
+                pattern: '^(\\d{1,7}|\\$env:[A-Z_][A-Z0-9_]{0,63})$',
                 description:
                   "The social insurance number's digits, if known; with insuranceSeries.",
               },
@@ -160,7 +163,7 @@ export function samDraftTool(edas: DataService): Tool {
     async handle(args, signal) {
       edas.ready()
       const day = today()
-      const sam = samFrom(args, day)
+      const sam = samFrom(args, { day, env })
       const file = ffdata(
         samNotice(sam, { app: `lietuva-mcp-sodra ${VERSION}`, login: 'lietuva-mcp', on: day }),
       )

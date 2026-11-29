@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, test } from 'node:test'
 import { today } from '#markdown'
 import { rowsOf } from '#test/answer'
-import { DRAFT_ID, EDAS_USER } from '#test/fake-edas'
+import { DRAFT_ID, EDAS_PASSWORD, EDAS_USER } from '#test/fake-edas'
 import { closeWorlds, quick, signedIn, TEST_PACE_MS, world } from '#test/world'
 
 afterEach(closeWorlds)
@@ -235,4 +235,65 @@ test('after Sodra refused the account, a draft is refused for that first, before
   const answer = await client.call('sodra_sam_draft', {})
   assert.match(answer.text, /not sent to Sodra/)
   assert.equal(edas.envelopes.length, 1)
+})
+
+test("the current month's SAM is refused before Sodra is asked: Sodra takes one only after its month ends", async () => {
+  const { client, edas } = await signedIn()
+  const answer = await client.call('sodra_sam_draft', {
+    ...sam([person()]),
+    period: today().slice(0, 7),
+  })
+  assert.equal(answer.isError, true, answer.text)
+  assert.match(answer.text, /period must be a month that has ended/)
+  assert.match(answer.text, /C2579/)
+  assert.equal(edas.envelopes.length, 0)
+})
+
+test('a personal code and social insurance number named as $env: variables are read from the server environment', async () => {
+  const { client, edas } = await world(TEST_PACE_MS, {
+    SODRA_USER: EDAS_USER,
+    SODRA_PASSWORD: EDAS_PASSWORD,
+    WORKER_CODE: PERSON,
+    WORKER_SERIES: 'AA',
+    WORKER_NUMBER: '1234567',
+  })
+  const answer = await client.call(
+    'sodra_sam_draft',
+    sam([
+      person({
+        personCode: '$env:WORKER_CODE',
+        insuranceSeries: '$env:WORKER_SERIES',
+        insuranceNumber: '$env:WORKER_NUMBER',
+      }),
+    ]),
+  )
+  assert.equal(answer.isError, false, answer.text)
+  const [, appendix] = pagesOf(edas.uploads[0] ?? '')
+  assert.equal(appendix?.fields.get('PersonCode_1'), PERSON)
+  assert.equal(appendix?.fields.get('InsuranceSeries_1'), 'AA')
+  assert.equal(appendix?.fields.get('InsuranceNumber_1'), '1234567')
+  assert.equal(answer.text.includes(PERSON), false)
+})
+
+test('an $env: variable that is not set is refused by its name, before Sodra is asked', async () => {
+  const { client, edas } = await signedIn()
+  const answer = await client.call(
+    'sodra_sam_draft',
+    sam([person({ personCode: '$env:NO_SUCH_CODE' })]),
+  )
+  assert.equal(answer.isError, true, answer.text)
+  assert.match(answer.text, /environment variable NO_SUCH_CODE, which is not set/)
+  assert.equal(edas.envelopes.length, 0)
+})
+
+test('an $env: variable may not name the account itself', async () => {
+  const { client, edas } = await signedIn()
+  const answer = await client.call(
+    'sodra_sam_draft',
+    sam([person({ firstName: 'x', personCode: '$env:SODRA_PASSWORD' })]),
+  )
+  assert.equal(answer.isError, true, answer.text)
+  assert.match(answer.text, /must/)
+  assert.equal(answer.text.includes(EDAS_PASSWORD), false)
+  assert.equal(edas.envelopes.length, 0)
 })

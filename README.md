@@ -89,6 +89,10 @@ What to know:
   refusal the server sends nothing more until it is restarted with a corrected user name or password.
 - **Keep the user name and password private.** EDAS user names contain the person's personal code. Put them in your
   MCP client's environment, never in a repository or a shared config.
+- **A SAM only after the month ends.** Sodra refuses a month's SAM before the month is over (EDAS error C2579), so
+  the server refuses it first.
+- **Personal codes need not be typed.** `personCode`, `insuranceSeries` and `insuranceNumber` may be written as
+  `$env:NAME`: the server reads that environment variable where it runs, so the value never enters the conversation.
 - **Personal codes go one way.** Each person's code is checked (its check digit, and listed once) and sent to Sodra in
   the notice; it is never repeated in an answer or an error, and nothing is stored.
 - **A SAM is built as Sodra writes it**: FFDATA per Sodra's
