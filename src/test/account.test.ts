@@ -17,7 +17,7 @@ import { closeWorlds, quick, signedIn, TEST_PACE_MS, world } from '#test/world'
 
 afterEach(closeWorlds)
 
-const ACCOUNT_TOOLS = ['sodra_forms', 'sodra_status']
+const ACCOUNT_TOOLS = ['sodra_forms', 'sodra_sam_draft', 'sodra_status']
 
 function listed(names: unknown[]): string[] {
   return names.filter((name): name is string => ACCOUNT_TOOLS.includes(String(name)))

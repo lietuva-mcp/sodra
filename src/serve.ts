@@ -1,6 +1,7 @@
 import type { Config } from '#config'
 import { Edas } from '#edas/edas'
 import { formsTool } from '#edas/forms-tool'
+import { samDraftTool } from '#edas/sam-tool'
 import { statusTool } from '#edas/status-tool'
 import { McpServer, type Tool } from '#mcp/server'
 import { payrollTool } from '#payroll/tool'
@@ -24,7 +25,7 @@ export function serverFor(config: Config): McpServer {
   const tools: Tool[] = [employerTool(sodra), payrollTool()]
   if (config.account !== null) {
     const edas = new Edas(config.account, config.pace, config.userAgent)
-    tools.push(formsTool(edas), statusTool(edas))
+    tools.push(formsTool(edas), samDraftTool(edas), statusTool(edas))
   }
   return new McpServer({ name: 'sodra', version: VERSION, instructions: INSTRUCTIONS }, tools)
 }
