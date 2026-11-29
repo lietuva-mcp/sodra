@@ -1,4 +1,5 @@
-import { DocumentState, type Edas, STATE_MEANING } from '#edas/edas'
+import type { DataService } from '#edas/data-service'
+import { DocumentState, STATE_MEANING } from '#edas/edas'
 import { accountSourceLine } from '#edas/markdown'
 import { ArgumentError } from '#errors/argument-error'
 import { inline, labelled, today } from '#markdown'
@@ -19,7 +20,7 @@ function idFrom(args: Record<string, unknown>): string {
   return id.toLowerCase()
 }
 
-export function statusTool(edas: Edas): Tool {
+export function statusTool(edas: DataService): Tool {
   return {
     name: 'sodra_status',
     description:
@@ -27,7 +28,8 @@ export function statusTool(edas: Edas): Tool {
       'its state as Sodra codes it (DRF an unsigned draft, NST signed but not submitted, PRC being processed, FNS ' +
       "accepted, ERR rejected for errors, ARC archived) with Sodra's own words for it, and, while it is an unsigned " +
       'draft, a fresh link that opens it in EDAS for a person to check, sign and submit. Links last a limited time: ' +
-      'ask again for a new one. An id Sodra has no document for, or one deleted in EDAS, is an error.',
+      'ask again for a new one. An id Sodra has no document for, or one deleted in EDAS, is an error. Without an ' +
+      'EDAS account (SODRA_USER and SODRA_PASSWORD) it answers how to set one up.',
     inputSchema: {
       type: 'object',
       properties: {

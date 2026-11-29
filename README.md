@@ -64,8 +64,9 @@ Any other MCP client: run `npx -y @lietuva-mcp/sodra` as a stdio server.
 ## Your own employer account
 
 `sodra_forms`, `sodra_sam_draft` and `sodra_status` use Sodra's DataService, the interface Sodra offers employers'
-own systems ([its instructions](https://sodra.lt/edas-dataservice-public-versionpdf?kam=draudejams)). They appear only
-when the server is started with your EDAS user name and a password you set for the DataService:
+own systems ([its instructions](https://sodra.lt/edas-dataservice-public-versionpdf?kam=draudejams)). They work once
+the server is started with your EDAS user name and a password you set for the DataService; until then each answers
+these steps, and sends Sodra nothing:
 
 1. Sign in to [EDAS](https://draudejai.sodra.lt) and choose the employer.
 2. Mano nustatymai → Tinklinė sąsaja: "Ar norite naudotis tinkline sąsaja?" Taip. The user name is shown there. Type a

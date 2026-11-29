@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs'
 import { afterEach, test } from 'node:test'
 import { today } from '#markdown'
 import { rowsOf } from '#test/answer'
-import { DRAFT_ID } from '#test/fake-edas'
-import { closeWorlds, quick, signedIn } from '#test/world'
+import { DRAFT_ID, EDAS_USER } from '#test/fake-edas'
+import { closeWorlds, quick, signedIn, TEST_PACE_MS, world } from '#test/world'
 
 afterEach(closeWorlds)
 
@@ -218,8 +218,21 @@ for (const [why, args] of [
   })
 }
 
-test('without an EDAS account there is no draft tool', async () => {
+test('without an EDAS account a draft is refused for that first, before its arguments are read', async () => {
   const { client } = await quick()
-  const answer = await client.request('tools/call', { name: 'sodra_sam_draft', arguments: {} })
-  assert.equal((answer.error as { code: number }).code, -32602)
+  const answer = await client.call('sodra_sam_draft', sam([person({ personCode: '1' })]))
+  assert.equal(answer.isError, true)
+  assert.match(answer.text, /no EDAS account/)
+  assert.doesNotMatch(answer.text, /personCode/)
+})
+
+test('after Sodra refused the account, a draft is refused for that first, before its arguments are read', async () => {
+  const { client, edas } = await world(TEST_PACE_MS, {
+    SODRA_USER: EDAS_USER,
+    SODRA_PASSWORD: 'Neteisingas-1!',
+  })
+  await client.call('sodra_forms', {})
+  const answer = await client.call('sodra_sam_draft', {})
+  assert.match(answer.text, /not sent to Sodra/)
+  assert.equal(edas.envelopes.length, 1)
 })

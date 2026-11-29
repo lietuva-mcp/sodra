@@ -1,4 +1,4 @@
-import type { Edas } from '#edas/edas'
+import type { DataService } from '#edas/data-service'
 import { accountSourceLine } from '#edas/markdown'
 import { MAX_PEOPLE, samFrom } from '#edas/sam-args'
 import { ffdata } from '#ffdata/ffdata'
@@ -45,7 +45,7 @@ function draftMarkdown(sam: Sam, draft: { id: string; link: string }): string {
 
 const TEXT = { type: 'string', maxLength: 68 }
 
-export function samDraftTool(edas: Edas): Tool {
+export function samDraftTool(edas: DataService): Tool {
   return {
     name: 'sodra_sam_draft',
     description:
@@ -54,7 +54,8 @@ export function samDraftTool(edas: Edas): Tool {
       "Each person's contributions are the income at their whole rate (the employee's 19.5 %, 22.5 % with the II " +
       "pillar, plus the employer's by contract and accident group), rounded to cents, as the SAM reports them. The " +
       'draft is not submitted: a person checks, signs and submits it in EDAS through the link. Personal codes are ' +
-      'checked and never repeated back. One call uploads one draft; calling again uploads another.',
+      'checked and never repeated back. One call uploads one draft; calling again uploads another. Without an EDAS ' +
+      'account (SODRA_USER and SODRA_PASSWORD) it answers how to set one up.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -157,6 +158,7 @@ export function samDraftTool(edas: Edas): Tool {
       openWorldHint: true,
     },
     async handle(args, signal) {
+      edas.ready()
       const day = today()
       const sam = samFrom(args, day)
       const file = ffdata(
