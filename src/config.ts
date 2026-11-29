@@ -22,6 +22,8 @@ export type Config = {
   userAgent: string
   /** The employer's EDAS account the account tools sign in to, or null where none is set and they are not served. */
   account: Account | null
+  /** The environment the server was started with, which a call's `$env:` values are read from. */
+  env: Readonly<Record<string, string | undefined>>
 }
 
 /** An EDAS user and the password it set for the DataService (EDAS, Mano nustatymai, Tinklinė sąsaja). */
@@ -37,6 +39,7 @@ export function configFrom(env: Record<string, string | undefined>): Config {
     pace: PACE_MS,
     userAgent: userAgent(env.LIETUVA_MCP_OPERATOR),
     account: accountFrom(env.SODRA_USER, env.SODRA_PASSWORD),
+    env,
   }
 }
 

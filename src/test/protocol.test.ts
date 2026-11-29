@@ -55,7 +55,13 @@ test('the version the server answers with is the one package.json publishes', as
   const pkg = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'))
   assert.equal(VERSION, pkg.version)
   const client = new Client(
-    serverFor({ origin: new URL('http://127.0.0.1:9'), pace: 1, userAgent: 'test', account: null }),
+    serverFor({
+      origin: new URL('http://127.0.0.1:9'),
+      pace: 1,
+      userAgent: 'test',
+      account: null,
+      env: {},
+    }),
   )
   const initialized = await client.request('initialize', { protocolVersion: '2025-06-18' })
   await client.close()

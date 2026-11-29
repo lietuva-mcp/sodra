@@ -38,7 +38,7 @@ export function serverFor(config: Config): McpServer {
     payrollTool(),
     deadlinesTool(),
     formsTool(edas),
-    samDraftTool(edas),
+    samDraftTool(edas, config.env),
     statusTool(edas),
   ]
   return new McpServer({ name: 'sodra', version: VERSION, instructions: INSTRUCTIONS }, tools)
