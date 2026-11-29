@@ -8,17 +8,25 @@ import { VERSION } from '#version'
 
 afterEach(closeWorlds)
 
-test('tools/list lists every tool an account is not needed for, read-only, with its input schema', async () => {
+test('tools/list lists every tool with its input schema; all but the draft only read', async () => {
   const { client } = await quick()
   const listed = await client.request('tools/list', {})
   const tools = (listed.result as { tools: Record<string, unknown>[] }).tools
   assert.deepEqual(
     tools.map((tool) => tool.name),
-    ['sodra_employer', 'sodra_payroll', 'sodra_deadlines'],
+    [
+      'sodra_employer',
+      'sodra_payroll',
+      'sodra_deadlines',
+      'sodra_forms',
+      'sodra_sam_draft',
+      'sodra_status',
+    ],
   )
   for (const tool of tools) {
     assert.equal((tool.inputSchema as { type: string }).type, 'object')
-    assert.equal((tool.annotations as { readOnlyHint: boolean }).readOnlyHint, true)
+    const readOnly = (tool.annotations as { readOnlyHint: boolean }).readOnlyHint
+    assert.equal(readOnly, tool.name !== 'sodra_sam_draft', String(tool.name))
   }
 })
 

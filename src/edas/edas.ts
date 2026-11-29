@@ -1,4 +1,5 @@
 import type { Account } from '#config'
+import type { DataService } from '#edas/data-service'
 import { CONTENT_TYPE, envelope, type Fault, faultOf, isEnvelope, part, texts } from '#edas/soap'
 import { BlockedError } from '#errors/blocked-error'
 import { DocumentNotFoundError } from '#errors/document-not-found-error'
@@ -73,7 +74,7 @@ function isState(value: string): value is DocumentState {
  * in EDAS, and a document's state. Every call is paced and sent once. Once Sodra refuses the account, no call is sent
  * again: five failed sign-ins in a row block the service.
  */
-export class Edas {
+export class Edas implements DataService {
   private readonly account: Account
   private readonly pacer: Pacer
   private readonly userAgent: string
@@ -84,6 +85,10 @@ export class Edas {
     this.account = account
     this.pacer = new Pacer(pace)
     this.userAgent = userAgent
+  }
+
+  ready(): void {
+    if (this.refused !== null) throw new StoppedError(this.refused)
   }
 
   async forms(signal: AbortSignal): Promise<Form[]> {
@@ -130,7 +135,7 @@ export class Edas {
   }
 
   private async call(call: Call, signal: AbortSignal): Promise<string> {
-    if (this.refused !== null) throw new StoppedError(this.refused)
+    this.ready()
     await this.pacer.wait(signal)
     const response = await this.post(envelope(this.account, call.operation, call.parts), signal)
     const answer = await limited(response)

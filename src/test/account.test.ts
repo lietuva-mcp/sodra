@@ -30,14 +30,30 @@ async function toolNames(client: Client): Promise<string[]> {
 
 const SOURCE = `_Source: Valstybinio socialinio draudimo fondo valdyba (Sodra), EDAS DataService, the employer's own account, read ${today()}._`
 
-test('without an EDAS account the account tools are not listed', async () => {
-  const { client } = await quick()
-  assert.deepEqual(listed(await toolNames(client)), [])
+test('the account tools are listed with an EDAS account and without one', async () => {
+  for (const made of [await quick(), await signedIn()]) {
+    assert.deepEqual(listed(await toolNames(made.client)), ACCOUNT_TOOLS)
+  }
 })
 
-test('with an EDAS account the account tools are listed', async () => {
-  const { client } = await signedIn()
-  assert.deepEqual(listed(await toolNames(client)), ACCOUNT_TOOLS)
+test('without an EDAS account each account tool answers how to turn the DataService on, asking Sodra nothing', async () => {
+  const { client, edas } = await quick()
+  for (const [name, args] of [
+    ['sodra_forms', {}],
+    ['sodra_status', { id: DRAFT_ID }],
+    ['sodra_sam_draft', {}],
+  ] as const) {
+    const answer = await client.call(name, args)
+    assert.equal(answer.isError, true, name)
+    assert.match(answer.text, /no EDAS account: SODRA_USER and SODRA_PASSWORD are not set/, name)
+    assert.match(answer.text, /draudejai\.sodra\.lt/)
+    assert.match(answer.text, /Mano nustatymai, Tinklinė sąsaja/)
+    assert.match(answer.text, /Taip/)
+    assert.match(answer.text, /Generuoti slaptažodį/)
+    assert.match(answer.text, /Išsaugoti pasirinkimus/)
+    assert.match(answer.text, /never in a chat/)
+  }
+  assert.equal(edas.envelopes.length, 0)
 })
 
 test('a user name without a password, or a password without a user name, stops the server at start', () => {
