@@ -11,6 +11,8 @@ SAM" puts the notice in your EDAS, ready for you to sign.
 
 Zero dependencies: Node's own `fetch`, and nothing else.
 
+**Lietuviškai:** Sodros atviri duomenys apie bet kurį darbdavį: apdraustųjų skaičius, vidutinis atlyginimas, įmokos ir skola. Taip pat darbuotojo mėnesio atlyginimas su mokesčiais, SAM, 1-SD ir 2-SD terminai, o prisijungus prie savo EDAS paskyros – nepasirašytas SAM juodraštis. Kaip įsidiegti: [lietuva.dev/lt/mcp/sodra](https://lietuva.dev/lt/mcp/sodra).
+
 ---
 
 ## What it can do
