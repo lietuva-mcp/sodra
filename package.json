@@ -1,6 +1,7 @@
 {
   "name": "@lietuva-mcp/sodra",
-  "version": "0.2.2",
+  "version": "0.2.3",
+  "mcpName": "io.github.lietuva-mcp/sodra",
   "description": "Lithuania's social insurance fund (Sodra) for Claude and any MCP client: an employer's open data by company code, a month's pay worked out with the year's rates, the SAM, 1-SD and 2-SD deadlines, and, with your own EDAS account, the month's SAM drafted for you to sign. Zero dependencies.",
   "type": "module",
   "imports": {
@@ -36,7 +37,7 @@
     "type": "git",
     "url": "git+https://github.com/lietuva-mcp/sodra.git"
   },
-  "homepage": "https://github.com/lietuva-mcp/sodra",
+  "homepage": "https://lietuva.dev/mcp/sodra",
   "bugs": {
     "url": "https://github.com/lietuva-mcp/sodra/issues"
   },
@@ -52,7 +53,10 @@
     "open-data",
     "mcp",
     "model-context-protocol",
-    "claude"
+    "claude",
+    "mcp-server",
+    "lietuva",
+    "ai-agents"
   ],
   "lietuva": {
     "domain": "sodra.lt",

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lietuva-mcp/sodra",
+  "title": "Sodra: Lithuanian employers",
+  "description": "Lithuanian employers' headcount, average wage and debt, plus payroll maths, from Sodra data.",
+  "websiteUrl": "https://lietuva.dev/mcp/sodra",
+  "repository": {
+    "url": "https://github.com/lietuva-mcp/sodra",
+    "source": "github"
+  },
+  "version": "0.2.3",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@lietuva-mcp/sodra",
+      "version": "0.2.3",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SODRA_USER",
+          "description": "The employer's own EDAS user, only for uploading a SAM draft",
+          "isRequired": false
+        },
+        {
+          "name": "SODRA_PASSWORD",
+          "description": "Its password",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
